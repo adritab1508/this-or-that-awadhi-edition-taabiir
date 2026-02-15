@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This or That: Awadhi Edition</title>
+
+<style>
+
+/* ===== BACKGROUND ===== */
+
+body{
+  margin:0;
+  font-family: "Segoe UI", sans-serif;
+  color:#222;
+
+  background-image: url('media/pictures/bgimg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Soft overlay for readability */
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(255,255,255,0.85);
+  z-index:-1;
+}
+
+/* ===== LAYOUT ===== */
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:30px;
+  text-align:center;
+}
+
+h1{font-size:2.6rem;margin-top:40px;}
+
+.subtitle{
+  color:#555;
+  margin-bottom:30px;
+}
+
+/* ===== GRID ===== */
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:20px;
+  margin-top:40px;
+}
+
+/* ===== CARDS ===== */
+
+.card{
+  background:white;
+  border-radius:16px;
+  padding:25px 10px;
+  cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,0.1);
+  transition:.25s;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+}
+
+.card-icon{
+  font-size:3rem;
+  margin-bottom:10px;
+}
+
+.card-title{
+  font-weight:bold;
+  font-size:1.2rem;
+}
+
+/* ===== QUIZ ===== */
+
+.quiz-card{
+  background:white;
+  border-radius:14px;
+  padding:15px;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,0.1);
+  transition:.2s;
+}
+
+.quiz-card:hover{transform:scale(1.03);}
+
+.quiz-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-top:20px;
+}
+
+img{
+  width:100%;
+  border-radius:10px;
+}
+
+button{
+  margin-top:25px;
+  padding:12px 24px;
+  border:none;
+  border-radius:10px;
+  background:#b33;
+  color:white;
+  cursor:pointer;
+  font-size:1rem;
+}
+
+.hidden{display:none;}
+
+.result{font-size:1.4rem;margin-top:20px;font-weight:bold;}
+.score{font-size:1.8rem;margin-top:15px;}
+audio{width:100%;margin-top:8px;}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== LANDING ===== -->
+
+<div class="container" id="landing">
+  <h1>This or That: Awadhi Edition</h1>
+  <div class="subtitle">Guess which entity belongs to Awadhi culture!</div>
+
+  <div class="grid">
+
+    <div class="card" onclick="startQuiz('Songs')">
+      <div class="card-icon">🎵</div>
+      <div class="card-title">Song</div>
+    </div>
+
+    <div class="card" onclick="startQuiz('literature')">
+      <div class="card-icon">📜</div>
+      <div class="card-title">Literature</div>
+    </div>
+
+    <div class="card" onclick="startQuiz('personality')">
+      <div class="card-icon">👤</div>
+      <div class="card-title">Personality</div>
+    </div>
+
+    <div class="card" onclick="startQuiz('food')">
+      <div class="card-icon">🍽️</div>
+      <div class="card-title">Food</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+
+<div class="container hidden" id="quiz"></div>
+
+<script>
+
+// IMAGE PLACEHOLDER
+const img = (t)=>`https://source.unsplash.com/400x300/?${t}`;
+
+
+
+// DATA
+const quizzes = {
+
+Songs: [
+  {
+    a: "Chhaap Tilak",
+    b: "Piya Mora Baalak",
+    imga: "media/pictures/sq1a.jpg",
+    imgb: "media/pictures/sq1b.jpg",
+    audioa: "media/audios/sq1a.mp3",
+    audiob: "media/audios/sq1b.mp3",
+    correct: "a"
+  },
+  {
+    a: "Kaahe Chhed Chhed Mohe",
+    b: "Phul Gendwa Na Maaro",
+    imga: "media/pictures/sq2a.jpg",
+    imgb: "media/pictures/sq2b.jpg",
+    audioa: "media/audios/sq2a.mp3",
+    audiob: "media/audios/sq2b.mp3",
+    correct: "b"
+  },
+  {
+    a: "Kaahe Ko Biyahi Bides",
+    b: "Kaun Disha Me",
+    imga: "media/pictures/sq3a.jpg",
+    imgb: "media/pictures/sq3b.jpg",
+    audioa: "media/audios/sq3a.mp3",
+    audiob: "media/audios/sq3b.mp3",
+    correct: "a"
+  }
+],
+
+literature:[
+{a:"Mrichchhakatika",b:"Ramcharitmanas", imga: "media/pictures/lq1a.jpg", imgb: "media/pictures/lq1b.jpg", correct:"b"},
+{a:"Kabir ke Dohe",b:"Mirabai ke Bhajan", imga: "media/pictures/lq2a.jpg", imgb: "media/pictures/lq2b.jpg", correct:"a"},
+{a:"Rubaiyat",b:"Hasht Bihist", imga: "media/pictures/lq3a.jpg", imgb: "media/pictures/lq3b.jpg", correct:"b"}
+],
+
+personality:[
+{a:"Harivanshrai Bachchan",b:"Waheeda Rahman", imga: "media/pictures/pq1a.jpg",
+    imgb: "media/pictures/pq1b.jpg", correct:"a"},
+{a:"Kadir Khan",b:"Raju Srivastava", imga: "media/pictures/pq2a.jpg",
+    imgb: "media/pictures/pq2b.jpg", correct:"b"},
+{a:"Muzaffar Ali",b:"Kaifi Azmi", imga: "media/pictures/pq3a.jpg",
+    imgb: "media/pictures/pq3b.jpg", correct:"a"}
+],
+
+food:[
+{a:"Sheer Korma",b:"Sheermal", imga: "media/pictures/fq1a.jpg",
+    imgb: "media/pictures/fq1b.jpg", correct:"b"},
+{a:"Galouti Kabab",b:"Chelo Kebab",imga: "media/pictures/fq2a.jpg",
+    imgb: "media/pictures/fq2b.jpg", correct:"a"},
+{a:"Shahi Paneer",b:"Shahi Tukda", imga: "media/pictures/fq3a.jpg",
+    imgb: "media/pictures/fq3b.jpg", correct:"b"}
+]
+
+};
+
+let currentQuiz=[];
+let qIndex=0;
+let score=0;
+let category="";
+
+function startQuiz(cat){
+  category=cat;
+  currentQuiz=quizzes[cat];
+  qIndex=0;
+  score=0;
+
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion(){
+  const q=currentQuiz[qIndex];
+  const container=document.getElementById("quiz");
+
+  const leftText = q.a;
+  const rightText = q.b;
+
+  const leftImg = q.imga;
+  const rightImg = q.imgb;
+
+  const leftAudio = q.audioa || "";
+  const rightAudio = q.audiob || "";
+
+  container.innerHTML=`
+  <h2>Question ${qIndex+1} / ${currentQuiz.length}</h2>
+
+  <div class="quiz-grid">
+
+    <div class="quiz-card" onclick="answer('a')">
+      <img src="${leftImg}">
+      <h3>${leftText}</h3>
+      ${leftAudio ? `<audio controls src="${leftAudio}"></audio>` : ``}
+    </div>
+
+    <div class="quiz-card" onclick="answer('b')">
+      <img src="${rightImg}">
+      <h3>${rightText}</h3>
+      ${rightAudio ? `<audio controls src="${rightAudio}"></audio>` : ``}
+    </div>
+
+  </div>
+
+  <div id="feedback" class="result"></div>
+  `;
+}
+
+
+function answer(choice){
+  const correct=currentQuiz[qIndex].correct;
+  const feedback=document.getElementById("feedback");
+
+  if(choice===correct){
+    score++;
+    feedback.textContent="✔ Correct!";
+    feedback.style.color="green";
+  }else{
+    feedback.textContent="✘ Wrong!";
+    feedback.style.color="red";
+  }
+
+  setTimeout(()=>{
+    qIndex++;
+    if(qIndex<currentQuiz.length) showQuestion();
+    else showScore();
+  },900);
+}
+
+function showScore(){
+  const container=document.getElementById("quiz");
+
+  container.innerHTML=`
+    <h2>Quiz Complete!</h2>
+    <div class="score">Score: ${score} / ${currentQuiz.length}</div>
+    <button onclick="location.reload()">Play Again</button>
+  `;
+}
+
+</script>
+
+</body>
+</html>
